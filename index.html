@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-  <title>ポケモン ダメージ逆算・一括検索 Ver2.0</title>
+  <title>ポケモン 対象撃破逆引き検索</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -15,19 +15,24 @@
       --ac: #ef4444;
       --bl: #3b82f6;
       --gr: #10b981;
+      --yl: #f59e0b;
     }
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input {
+      user-select: auto;
     }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--tx);
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
-      font-size: 13px;
-      line-height: 1.4;
-      padding-bottom: 30px;
+      font-size: 12px;
+      line-height: 1.35;
+      padding-bottom: 40px;
     }
     .sticky-header {
       position: sticky;
@@ -36,27 +41,24 @@
       background: rgba(15, 23, 42, .96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--bd);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, .4);
-    }
-    .header-top {
+      padding: 6px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
       gap: 6px;
     }
     .target-summary {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12px;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
     }
     .badge-turn {
-      background: #334155;
+      background: var(--ac);
       color: #fff;
       padding: 2px 6px;
       border-radius: 4px;
@@ -67,56 +69,29 @@
       color: #fff;
       border: none;
       border-radius: 6px;
-      padding: 7px 14px;
+      padding: 6px 14px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-top: 1px solid var(--bd);
-      background: var(--sub);
-    }
-    .nav-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: var(--mt);
-      padding: 8px 2px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .nav-tab.active {
-      color: #fff;
-      border-bottom-color: var(--ac);
-      background: rgba(239, 68, 68, .1);
-    }
     .container {
       max-width: 640px;
       margin: 0 auto;
-      padding: 10px;
-    }
-    .tab-panel {
-      display: none;
-    }
-    .tab-panel.active {
-      display: block;
+      padding: 6px 8px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--bd);
       border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
     }
     .sec-title {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--mt);
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -125,7 +100,6 @@
       display: flex;
       flex-wrap: nowrap;
       gap: 4px;
-      overflow-x: auto;
     }
     .btn-wrap {
       display: flex;
@@ -138,9 +112,9 @@
       background: var(--sub);
       border: 1px solid var(--bd);
       color: var(--mt);
-      padding: 6px 4px;
+      padding: 5px 3px;
       border-radius: 5px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
@@ -155,6 +129,96 @@
       background: var(--ac);
       border-color: var(--ac);
     }
+    .select-box {
+      width: 100%;
+      background: var(--sub);
+      border: 1px solid var(--bd);
+      color: var(--tx);
+      padding: 6px 8px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .placeholder {
+      color: var(--mt);
+      font-weight: 400;
+    }
+    .ev-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+    .ev-item {
+      background: var(--sub);
+      border: 1px solid var(--bd);
+      border-radius: 5px;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ev-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+    .ev-label {
+      font-weight: 700;
+      color: var(--mt);
+      font-size: 11px;
+    }
+    .ev-real {
+      font-weight: 700;
+      color: #fff;
+      font-size: 12px;
+    }
+    .ev-controls {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .ev-step {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+    .ev-quick {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      color: var(--mt);
+      height: 22px;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .ev-input {
+      width: 32px;
+      background: var(--bg);
+      border: 1px solid var(--bd);
+      color: #fff;
+      text-align: center;
+      border-radius: 4px;
+      padding: 2px 0;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .ev-slider {
+      width: 100%;
+      margin: 0;
+      height: 14px;
+    }
     .rank-row {
       display: grid;
       grid-template-columns: repeat(13, 1fr);
@@ -164,7 +228,7 @@
       background: var(--sub);
       border: 1px solid var(--bd);
       color: var(--mt);
-      padding: 5px 0;
+      padding: 4px 0;
       font-size: 10px;
       border-radius: 3px;
       cursor: pointer;
@@ -176,85 +240,44 @@
       color: #fff;
       font-weight: 700;
     }
-    .select-box {
-      width: 100%;
-      background: var(--sub);
-      border: 1px solid var(--bd);
-      color: var(--tx);
-      padding: 8px 10px;
-      border-radius: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .placeholder {
-      color: var(--mt);
-      font-weight: 400;
-    }
-    .ev-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
-    .ev-item {
-      background: var(--sub);
-      border: 1px solid var(--bd);
-      border-radius: 6px;
-      padding: 5px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-    }
-    .ev-label {
-      font-weight: 700;
-      width: 16px;
-      color: var(--mt);
-    }
-    .ev-controls {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-    }
-    .ev-step {
+    details.fold-card {
       background: var(--card);
       border: 1px solid var(--bd);
-      color: #fff;
-      width: 24px;
-      height: 24px;
-      border-radius: 4px;
-      font-weight: 700;
-      cursor: pointer;
+      border-radius: 8px;
+      margin-bottom: 8px;
     }
-    .ev-input {
-      width: 44px;
-      background: var(--bg);
-      border: 1px solid var(--bd);
-      color: #fff;
-      text-align: center;
-      border-radius: 4px;
-      padding: 3px 0;
-      font-size: 12px;
+    details.fold-card summary {
+      padding: 8px 10px;
       font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.fold-card summary::-webkit-details-marker {
+      display: none;
+    }
+    .fold-body {
+      padding: 0 8px 8px;
+      border-top: 1px solid var(--bd);
     }
     .num-input {
       width: 100%;
       background: var(--sub);
       border: 1px solid var(--bd);
       color: #fff;
-      padding: 6px 8px;
+      padding: 5px 8px;
       border-radius: 5px;
-      font-size: 13px;
+      font-size: 12px;
     }
     .info-tip {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       background: #475569;
       color: #fff;
@@ -265,32 +288,32 @@
     .type-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 4px;
+      gap: 3px;
     }
     .type-chip {
-      padding: 5px 2px;
+      padding: 4px 1px;
       border-radius: 4px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       text-align: center;
       cursor: pointer;
       border: 1px solid var(--bd);
       color: var(--mt);
-      opacity: .4;
+      opacity: .35;
     }
     .type-chip.active {
       opacity: 1;
       color: #fff;
-      border-color: rgba(255, 255, 255, .4);
+      border-color: rgba(255, 255, 255, .5);
     }
     .scroll-box {
-      max-height: 140px;
+      max-height: 120px;
       overflow-y: auto;
       border: 1px solid var(--bd);
       border-radius: 6px;
-      padding: 6px;
+      padding: 5px;
       background: var(--sub);
-      margin-top: 6px;
+      margin-top: 5px;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 4px;
@@ -299,22 +322,58 @@
       background: var(--card);
       border: 1px solid var(--bd);
       border-radius: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       overflow: hidden;
     }
     .result-head {
-      padding: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .result-top-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      cursor: pointer;
+      gap: 6px;
+    }
+    .hp-bar-bg {
+      height: 5px;
+      background: var(--sub);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 5px 0;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      transition: width .2s;
+    }
+    .mult-summary {
+      font-size: 11px;
+      color: #e2e8f0;
+      background: var(--sub);
+      padding: 4px 6px;
+      border-radius: 4px;
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .cond-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: #334155;
+      color: #cbd5e1;
     }
     .result-body {
       display: none;
-      padding: 10px;
+      padding: 8px 10px;
       border-top: 1px solid var(--bd);
       background: var(--sub);
-      font-size: 12px;
+      font-size: 11px;
     }
     .result-card.open .result-body {
       display: block;
@@ -327,6 +386,7 @@
       border-radius: 4px;
       font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
     }
     .modal-backdrop {
       display: none;
@@ -351,19 +411,26 @@
       border-top: 1px solid var(--bd);
     }
     .modal-header {
-      padding: 10px 12px;
+      padding: 8px 10px;
       border-bottom: 1px solid var(--bd);
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
+    }
+    .quick-hist {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--bd);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
     }
     .modal-list {
       overflow-y: auto;
-      padding: 8px;
+      padding: 6px;
       flex: 1;
     }
     .modal-item {
-      padding: 10px;
+      padding: 8px 10px;
       border-bottom: 1px solid var(--bd);
       cursor: pointer;
       display: flex;
@@ -373,165 +440,102 @@
   </style>
 </head>
 <body>
-
   <header class="sticky-header">
-    <div class="header-top">
-      <div class="target-summary">
-        <span class="badge-turn" id="hdr-turn">2発以内</span>
-        <span id="hdr-target">カバルドン</span>
-        <span style="font-size:11px;color:var(--mt)" id="hdr-stats">(H252 B252+ D4)</span>
-      </div>
-      <button class="btn-search-top" onclick="runSearch()">⚡ 検索</button>
+    <div class="target-summary">
+      <span class="badge-turn" id="hdr-turn">2発以内</span>
+      <span id="hdr-target">カバルドン</span>
+      <span style="font-size:11px;color:var(--mt)" id="hdr-stats">(H32 B32+ D2)</span>
     </div>
-    <nav class="nav-tabs">
-      <button class="nav-tab active" data-tab="tab-target" onclick="switchTab('tab-target',this)">① 対象設定</button>
-      <button class="nav-tab" data-tab="tab-field" onclick="switchTab('tab-field',this)">② 場の状態</button>
-      <button class="nav-tab" data-tab="tab-filter" onclick="switchTab('tab-filter',this)">③ 絞り込み</button>
-      <button class="nav-tab" data-tab="tab-result" onclick="switchTab('tab-result',this)">⑤ 結果(<span id="res-count-tab">0</span>)</button>
-    </nav>
+    <button class="btn-search-top" onclick="runSearch()">⚡ 検索</button>
   </header>
 
   <main class="container">
-    <section id="tab-target" class="tab-panel active">
-      <div class="card">
-        <div class="sec-title">指定ターン数（確定数）</div>
-        <div class="btn-row" id="turn-group">
-          <button class="opt-btn red" data-val="1" onclick="selectSingle('turn-group',this,updateHeader)">1発以内</button>
-          <button class="opt-btn red active" data-val="2" onclick="selectSingle('turn-group',this,updateHeader)">2発以内</button>
-          <button class="opt-btn red" data-val="3" onclick="selectSingle('turn-group',this,updateHeader)">3発以内</button>
-          <button class="opt-btn red" data-val="4" onclick="selectSingle('turn-group',this,updateHeader)">4発以内</button>
-        </div>
-
-        <div class="sec-title" style="margin-top:8px">
-          <span>乱数基準: <strong id="rand-label" style="color:#fff">85%</strong>（16段階中 <span id="rand-step">1</span>番目）</span>
-        </div>
-        <input type="range" id="rand-slider" min="0" max="15" value="0" style="width:100%" oninput="updateRandLabel()">
-
-        <div class="btn-row" id="ko-mode-group" style="margin-top:6px">
-          <button class="opt-btn active" data-val="guaranteed" onclick="selectSingle('ko-mode-group',this)">
-            確定 <span class="info-tip" onclick="event.stopPropagation();alert('最低乱数でも必ず落とせるルートのみ表示します。')">!</span>
-          </button>
-          <button class="opt-btn" data-val="15of16" onclick="selectSingle('ko-mode-group',this)">
-            15/16以上落とし <span class="info-tip" onclick="event.stopPropagation();alert('16段階の乱数のうち15通り以上で落とせるルートを表示します。')">!</span>
-          </button>
-        </div>
+    <section class="card">
+      <div class="sec-title">指定ターン数（確定数）</div>
+      <div class="btn-row" id="turn-group">
+        <button class="opt-btn red" data-val="1" onclick="selectSingle('turn-group',this,updateHeader)">1発以内</button>
+        <button class="opt-btn red active" data-val="2" onclick="selectSingle('turn-group',this,updateHeader)">2発以内</button>
+        <button class="opt-btn red" data-val="3" onclick="selectSingle('turn-group',this,updateHeader)">3発以内</button>
+        <button class="opt-btn red" data-val="4" onclick="selectSingle('turn-group',this,updateHeader)">4発以内</button>
       </div>
 
-      <div class="card">
-        <div class="sec-title">対象ポケモン（Lv.50 / 個体値31固定）</div>
-        <div class="select-box" onclick="openModal('pokemon')">
-          <span id="disp-pokemon">カバルドン</span>
-          <span style="font-size:11px;color:var(--mt)">検索・変更 ▼</span>
-        </div>
-        <div style="font-size:11px;color:var(--mt);margin-top:4px" id="disp-base-stats">種族値: H108-A112-B118-C68-D72-S47 / じめん</div>
-
-        <div class="sec-title" style="margin-top:8px">防御側の性格補正</div>
-        <div class="btn-row" id="nature-group">
-          <button class="opt-btn active" data-val="B+" onclick="selectSingle('nature-group',this,updateHeader)">B+</button>
-          <button class="opt-btn" data-val="D+" onclick="selectSingle('nature-group',this,updateHeader)">D+</button>
-          <button class="opt-btn" data-val="neutral" onclick="selectSingle('nature-group',this,updateHeader)">無補正</button>
-          <button class="opt-btn" data-val="B-" onclick="selectSingle('nature-group',this,updateHeader)">B-</button>
-          <button class="opt-btn" data-val="D-" onclick="selectSingle('nature-group',this,updateHeader)">D-</button>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
-          <div>
-            <div class="sec-title">対象の特性</div>
-            <div class="select-box" onclick="openModal('ability')">
-              <span id="disp-ability">すなおこし</span>
-              <span style="font-size:10px;color:var(--mt)">▼</span>
-            </div>
-          </div>
-          <div>
-            <div class="sec-title">対象の持ち物</div>
-            <div class="select-box" onclick="openModal('item')">
-              <span id="disp-item">オボンのみ</span>
-              <span style="font-size:10px;color:var(--mt)">▼</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="sec-title" style="margin-top:8px">防御 (B) ランク</div>
-        <div class="rank-row" id="rank-b"></div>
-
-        <div class="sec-title" style="margin-top:6px">特防 (D) ランク</div>
-        <div class="rank-row" id="rank-d"></div>
+      <div class="sec-title" style="margin-top:6px">
+        <span>乱数基準: <strong id="rand-label" style="color:#fff">85%</strong>（16段階中 <span id="rand-step">1</span>番目）</span>
       </div>
+      <input type="range" id="rand-slider" min="0" max="15" value="0" style="width:100%;margin:0" oninput="updateRandLabel()">
 
-      <div class="card">
-        <div class="sec-title">
-          <span>努力値（合計: <strong id="ev-total" style="color:#fff">508</strong> / 510）</span>
-        </div>
-        <div class="btn-row" style="margin-bottom:6px">
-          <button class="opt-btn" onclick="applyPreset('HB')">HB</button>
-          <button class="opt-btn" onclick="applyPreset('HD')">HD</button>
-          <button class="opt-btn" onclick="applyPreset('AS')">AS</button>
-          <button class="opt-btn" onclick="applyPreset('CS')">CS</button>
-          <button class="opt-btn" onclick="applyPreset('HS')">HS</button>
-        </div>
-        <div class="ev-grid">
-          <div class="ev-item">
-            <span class="ev-label">H</span>
-            <div class="ev-controls">
-              <button class="ev-step" onclick="stepEv('H',-1)">-</button>
-              <input class="ev-input" id="ev-H" type="number" value="252" oninput="onEvChange('H')">
-              <button class="ev-step" onclick="stepEv('H',1)">+</button>
-            </div>
-          </div>
-          <div class="ev-item">
-            <span class="ev-label">A</span>
-            <div class="ev-controls">
-              <button class="ev-step" onclick="stepEv('A',-1)">-</button>
-              <input class="ev-input" id="ev-A" type="number" value="0" oninput="onEvChange('A')">
-              <button class="ev-step" onclick="stepEv('A',1)">+</button>
-            </div>
-          </div>
-          <div class="ev-item">
-            <span class="ev-label">B</span>
-            <div class="ev-controls">
-              <button class="ev-step" onclick="stepEv('B',-1)">-</button>
-              <input class="ev-input" id="ev-B" type="number" value="252" oninput="onEvChange('B')">
-              <button class="ev-step" onclick="stepEv('B',1)">+</button>
-            </div>
-          </div>
-          <div class="ev-item">
-            <span class="ev-label">C</span>
-            <div class="ev-controls">
-              <button class="ev-step" onclick="stepEv('C',-1)">-</button>
-              <input class="ev-input" id="ev-C" type="number" value="0" oninput="onEvChange('C')">
-              <button class="ev-step" onclick="stepEv('C',1)">+</button>
-            </div>
-          </div>
-          <div class="ev-item">
-            <span class="ev-label">D</span>
-            <div class="ev-controls">
-              <button class="ev-step" onclick="stepEv('D',-1)">-</button>
-              <input class="ev-input" id="ev-D" type="number" value="4" oninput="onEvChange('D')">
-              <button class="ev-step" onclick="stepEv('D',1)">+</button>
-            </div>
-          </div>
-          <div class="ev-item">
-            <span class="ev-label">S</span>
-            <div class="ev-controls">
-              <button class="ev-step" onclick="stepEv('S',-1)">-</button>
-              <input class="ev-input" id="ev-S" type="number" value="0" oninput="onEvChange('S')">
-              <button class="ev-step" onclick="stepEv('S',1)">+</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="sec-title" style="margin-top:8px">独自倍率（小数・分数可 例: 1.5, 3/2）</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
-          <input class="num-input" id="mult-1" type="text" value="1">
-          <input class="num-input" id="mult-2" type="text" value="1">
-          <input class="num-input" id="mult-3" type="text" value="1">
-        </div>
+      <div class="btn-row" id="ko-mode-group" style="margin-top:4px">
+        <button class="opt-btn active" data-val="guaranteed" onclick="selectSingle('ko-mode-group',this)">
+          確定 <span class="info-tip" onclick="event.stopPropagation();alert('16パターンのダメージ乱数のうち、一番低いダメージを引いても必ず倒せる手順のみ表示します。')">!</span>
+        </button>
+        <button class="opt-btn" data-val="15of16" onclick="selectSingle('ko-mode-group',this)">
+          15/16以上落とし <span class="info-tip" onclick="event.stopPropagation();alert('16パターンのダメージ乱数のうち、15パターン以上で倒せる手順を表示します。')">!</span>
+        </button>
       </div>
     </section>
+    <section class="card">
+      <div class="sec-title">対象ポケモン（Lv.50 / 努力値32制）</div>
+      <div class="select-box" onclick="openModal('pokemon')">
+        <span id="disp-pokemon">カバルドン</span>
+        <span style="font-size:11px;color:var(--mt)">検索・変更 ▼</span>
+      </div>
+      <div style="font-size:10px;color:var(--mt);margin-top:3px" id="disp-base-stats">種族値: H108-A112-B118-C68-D72-S47 / じめん</div>
 
-    <section id="tab-field" class="tab-panel">
-      <div class="card">
-        <div class="sec-title">天候</div>
+      <div class="sec-title" style="margin-top:6px">防御側の性格補正</div>
+      <div class="btn-row" id="nature-group">
+        <button class="opt-btn active" data-val="B+" onclick="selectSingle('nature-group',this,updateAllStats)">B+</button>
+        <button class="opt-btn" data-val="D+" onclick="selectSingle('nature-group',this,updateAllStats)">D+</button>
+        <button class="opt-btn" data-val="neutral" onclick="selectSingle('nature-group',this,updateAllStats)">無補正</button>
+        <button class="opt-btn" data-val="B-" onclick="selectSingle('nature-group',this,updateAllStats)">B-</button>
+        <button class="opt-btn" data-val="D-" onclick="selectSingle('nature-group',this,updateAllStats)">D-</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+        <div>
+          <div class="sec-title">対象の特性</div>
+          <div class="select-box" onclick="openModal('ability')">
+            <span id="disp-ability">すなおこし</span>
+            <span style="font-size:10px;color:var(--mt)">▼</span>
+          </div>
+        </div>
+        <div>
+          <div class="sec-title">対象の持ち物</div>
+          <div class="select-box" onclick="openModal('item')">
+            <span id="disp-item">オボンのみ</span>
+            <span style="font-size:10px;color:var(--mt)">▼</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title" style="margin-top:6px">
+        <span>努力値（合計: <strong id="ev-total" style="color:#fff">66</strong> / 66）</span>
+      </div>
+      <div class="btn-row" id="preset-group" style="margin-bottom:5px">
+        <button class="opt-btn active" data-preset="HB" onclick="applyPreset('HB',this)">HB</button>
+        <button class="opt-btn" data-preset="HD" onclick="applyPreset('HD',this)">HD</button>
+        <button class="opt-btn" data-preset="AS" onclick="applyPreset('AS',this)">AS</button>
+        <button class="opt-btn" data-preset="CS" onclick="applyPreset('CS',this)">CS</button>
+        <button class="opt-btn" data-preset="HS" onclick="applyPreset('HS',this)">HS</button>
+      </div>
+      <div class="ev-grid" id="ev-grid-box"></div>
+
+      <div class="sec-title" style="margin-top:6px">防御 (B) ランク</div>
+      <div class="rank-row" id="rank-b"></div>
+
+      <div class="sec-title" style="margin-top:4px">特防 (D) ランク</div>
+      <div class="rank-row" id="rank-d"></div>
+
+      <div class="sec-title" style="margin-top:6px">独自倍率（小数・分数可 例: 1.5, 3/2）</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+        <input class="num-input" id="mult-1" type="text" value="1">
+        <input class="num-input" id="mult-2" type="text" value="1">
+        <input class="num-input" id="mult-3" type="text" value="1">
+      </div>
+    </section>
+    <details class="fold-card">
+      <summary><span>場の状態（天候・壁・設置技・状態異常）</span><span style="font-size:10px;color:var(--mt)">開く ▼</span></summary>
+      <div class="fold-body">
+        <div class="sec-title" style="margin-top:6px">天候</div>
         <div class="btn-row" id="weather-group">
           <button class="opt-btn active" data-val="none" onclick="selectSingle('weather-group',this)">なし</button>
           <button class="opt-btn" data-val="sun" onclick="selectSingle('weather-group',this)">晴れ</button>
@@ -540,7 +544,7 @@
           <button class="opt-btn" data-val="snow" onclick="selectSingle('weather-group',this)">雪</button>
         </div>
 
-        <div class="sec-title" style="margin-top:8px">フィールド</div>
+        <div class="sec-title" style="margin-top:6px">フィールド</div>
         <div class="btn-row" id="terrain-group">
           <button class="opt-btn active" data-val="none" onclick="selectSingle('terrain-group',this)">なし</button>
           <button class="opt-btn" data-val="electric" onclick="selectSingle('terrain-group',this)">エレキ</button>
@@ -549,27 +553,23 @@
           <button class="opt-btn" data-val="misty" onclick="selectSingle('terrain-group',this)">ミスト</button>
         </div>
 
-        <div class="sec-title" style="margin-top:8px">壁（複数可）</div>
-        <div class="btn-row">
+        <div class="sec-title" style="margin-top:6px">壁・その他</div>
+        <div class="btn-wrap">
           <button class="opt-btn" id="wall-reflect" onclick="this.classList.toggle('active')">リフレクター</button>
           <button class="opt-btn" id="wall-light" onclick="this.classList.toggle('active')">ひかりのかべ</button>
-        </div>
-
-        <div class="sec-title" style="margin-top:8px">その他・設置技・状態異常</div>
-        <div class="btn-wrap">
           <button class="opt-btn" id="cond-spread" onclick="this.classList.toggle('active')">全体技(0.75倍)</button>
           <button class="opt-btn" id="cond-rocks" onclick="this.classList.toggle('active')">ステルスロック</button>
         </div>
 
-        <div style="font-size:11px;color:var(--mt);margin:6px 0 2px">まきびし</div>
+        <div class="sec-title" style="margin-top:6px">まきびし</div>
         <div class="btn-row" id="spikes-group">
           <button class="opt-btn active" data-val="0" onclick="selectSingle('spikes-group',this)">なし</button>
-          <button class="opt-btn" data-val="1" onclick="selectSingle('spikes-group',this)">1段階</button>
-          <button class="opt-btn" data-val="2" onclick="selectSingle('spikes-group',this)">2段階</button>
-          <button class="opt-btn" data-val="3" onclick="selectSingle('spikes-group',this)">3段階</button>
+          <button class="opt-btn" data-val="1" onclick="selectSingle('spikes-group',this)">1撒き</button>
+          <button class="opt-btn" data-val="2" onclick="selectSingle('spikes-group',this)">2撒き</button>
+          <button class="opt-btn" data-val="3" onclick="selectSingle('spikes-group',this)">3撒き</button>
         </div>
 
-        <div style="font-size:11px;color:var(--mt);margin:6px 0 2px">対象の状態異常</div>
+        <div class="sec-title" style="margin-top:6px">対象の状態異常</div>
         <div class="btn-row" id="status-group">
           <button class="opt-btn active" data-val="none" onclick="selectSingle('status-group',this)">なし</button>
           <button class="opt-btn" data-val="poison" onclick="selectSingle('status-group',this)">どく</button>
@@ -577,33 +577,45 @@
           <button class="opt-btn" data-val="burn" onclick="selectSingle('status-group',this)">やけど</button>
         </div>
       </div>
-    </section>
+    </details>
 
-    <section id="tab-filter" class="tab-panel">
-      <div class="card">
-        <div class="sec-title">
-          <span>タイプ絞り込み</span>
-          <div style="display:flex;gap:8px">
-            <label><input type="radio" name="type-mode" value="pokemon" checked>ポケモン</label>
-            <label><input type="radio" name="type-mode" value="move">技</label>
+    <details class="fold-card">
+      <summary><span>絞り込み条件（タイプ・メガシンカ・持ち物・技1〜4）</span><span style="font-size:10px;color:var(--mt)">開く ▼</span></summary>
+      <div class="fold-body">
+        <div style="margin-top:6px;padding-bottom:6px;border-bottom:1px solid var(--bd)">
+          <label style="display:flex;align-items:center;gap:6px;font-weight:700">
+            <input type="checkbox" id="chk-mega" checked> メガシンカポケモンを検索対象に含める
+          </label>
+          <div style="font-size:10px;color:var(--mt);margin-left:18px">メガシンカは持ち物枠がメガストーン固定のため、他の火力強化アイテムは重複しません。</div>
+        </div>
+
+        <div class="sec-title" style="margin-top:6px">
+          <span>ポケモンのタイプ絞り込み</span>
+          <div style="display:flex;gap:4px">
+            <button class="opt-btn" style="padding:1px 6px;font-size:10px" onclick="setAllTypes('poke',true)">全選択</button>
+            <button class="opt-btn" style="padding:1px 6px;font-size:10px" onclick="setAllTypes('poke',false)">全解除</button>
           </div>
         </div>
-        <div class="type-grid" id="type-filter-grid"></div>
-        <div style="display:flex;gap:6px;margin-top:6px">
-          <button class="opt-btn" onclick="setAllTypes(true)">全選択</button>
-          <button class="opt-btn" onclick="setAllTypes(false)">全解除</button>
-        </div>
+        <div class="type-grid" id="type-grid-poke"></div>
 
-        <div class="sec-title" style="margin-top:8px">技分類</div>
+        <div class="sec-title" style="margin-top:6px">
+          <span>技のタイプ絞り込み</span>
+          <div style="display:flex;gap:4px">
+            <button class="opt-btn" style="padding:1px 6px;font-size:10px" onclick="setAllTypes('move',true)">全選択</button>
+            <button class="opt-btn" style="padding:1px 6px;font-size:10px" onclick="setAllTypes('move',false)">全解除</button>
+          </div>
+        </div>
+        <div class="type-grid" id="type-grid-move"></div>
+        <div class="sec-title" style="margin-top:6px">技分類</div>
         <div class="btn-row">
           <button class="opt-btn active" id="cat-phys" onclick="this.classList.toggle('active')">物理技</button>
           <button class="opt-btn active" id="cat-spec" onclick="this.classList.toggle('active')">特殊技</button>
           <button class="opt-btn active" id="cat-stat" onclick="this.classList.toggle('active')">
-            変化技 <span class="info-tip" onclick="event.stopPropagation();alert('積み技を挟むルートを検索に含めます。')">!</span>
+            変化技 <span class="info-tip" onclick="event.stopPropagation();alert('攻撃や特攻を上げる積み技を1手目に使う手順も検索に含めます。')">!</span>
           </button>
         </div>
 
-        <div class="sec-title" style="margin-top:8px">技名で絞り込み</div>
+        <div class="sec-title" style="margin-top:6px">技名で絞り込み</div>
         <div style="display:flex;gap:6px">
           <div class="select-box" onclick="openModal('move')">
             <span id="disp-filter-move" class="placeholder">指定なし（全技検索）</span>
@@ -612,28 +624,27 @@
           <button class="opt-btn" style="flex:0 0 50px" onclick="clearFilterMove()">解除</button>
         </div>
 
-        <div class="sec-title" style="margin-top:8px">攻撃 (A) ランク</div>
+        <div class="sec-title" style="margin-top:6px">攻撃 (A) ランク</div>
         <div class="rank-row" id="rank-a"></div>
 
-        <div class="sec-title" style="margin-top:6px">特攻 (C) ランク</div>
+        <div class="sec-title" style="margin-top:4px">特攻 (C) ランク</div>
         <div class="rank-row" id="rank-c"></div>
-      </div>
-      <div class="card">
-        <div class="sec-title">
+
+        <div class="sec-title" style="margin-top:6px">
           <span>火力強化アイテム</span>
-          <button class="opt-btn" style="flex:0 0 auto;padding:2px 8px;font-size:11px" onclick="selectAllAtkItems()">すべて選択</button>
+          <button class="opt-btn" style="flex:0 0 auto;padding:1px 8px;font-size:10px" onclick="selectAllAtkItems()">すべて選択</button>
         </div>
         <div class="btn-wrap" id="atk-items-main">
           <button class="opt-btn active" data-item="life" onclick="this.classList.toggle('active')">いのちのたま</button>
           <button class="opt-btn active" data-item="expert" onclick="this.classList.toggle('active')">たつじんのおび</button>
           <button class="opt-btn active" data-item="muscle" onclick="this.classList.toggle('active')">ちからのハチマキ</button>
           <button class="opt-btn active" data-item="wise" onclick="this.classList.toggle('active')">ものしりメガネ</button>
-          <button class="opt-btn active" onclick="toggleTypeItemsBox()">タイプ強化アイテム ▼</button>
+          <button class="opt-btn active" onclick="toggleTypeItemsBox()">タイプ強化 ▼</button>
         </div>
         <div id="type-items-scroll" class="scroll-box" style="display:none"></div>
 
-        <div class="sec-title" style="margin-top:8px">攻撃側 能力値 下限・上限</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+        <div class="sec-title" style="margin-top:6px">攻撃側 能力値 下限・上限（Lv.50）</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
           <div><span style="font-size:10px;color:var(--mt)">H実数値下限</span><input class="num-input" id="min-h" type="number" value="0"></div>
           <div><span style="font-size:10px;color:var(--mt)">B実数値下限</span><input class="num-input" id="min-b" type="number" value="0"></div>
           <div><span style="font-size:10px;color:var(--mt)">D実数値下限</span><input class="num-input" id="min-d" type="number" value="0"></div>
@@ -641,683 +652,49 @@
           <div><span style="font-size:10px;color:var(--mt)">S実数値上限</span><input class="num-input" id="max-s" type="number" value="999"></div>
         </div>
 
-        <div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--bd)">
+        <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--bd)">
           <label style="display:flex;align-items:center;gap:6px;font-weight:700">
             <input type="checkbox" id="chk-scarf"> こだわりスカーフ込みで判定
           </label>
-          <div style="font-size:11px;color:var(--mt);margin-left:18px">スカーフ込みを選ぶと、火力強化アイテムなしの火力で判定します。</div>
+          <div style="font-size:10px;color:var(--mt);margin-left:18px">スカーフ込みを選ぶと、火力強化アイテムなしの火力で判定します。</div>
+        </div>
+
+        <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--bd)">
+          <label style="display:flex;align-items:center;gap:6px;font-weight:700">
+            <input type="checkbox" id="chk-counter" onchange="toggleCounterBox()"> 反撃耐久フィルターを有効にする
+          </label>
+          <div id="counter-box" style="display:none;margin-top:6px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px">
+              <div><span style="font-size:10px;color:var(--mt)">対象A努力値(同期)</span><input class="num-input" id="cnt-ev-a" type="number" value="0" oninput="syncCounterEv('A')"></div>
+              <div><span style="font-size:10px;color:var(--mt)">対象C努力値(同期)</span><input class="num-input" id="cnt-ev-c" type="number" value="0" oninput="syncCounterEv('C')"></div>
+            </div>
+            <div class="btn-row" id="cnt-nature-group" style="margin-bottom:4px">
+              <button class="opt-btn active" data-val="neutral" onclick="selectSingle('cnt-nature-group',this)">無補正</button>
+              <button class="opt-btn" data-val="A+" onclick="selectSingle('cnt-nature-group',this)">A+</button>
+              <button class="opt-btn" data-val="C+" onclick="selectSingle('cnt-nature-group',this)">C+</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px" id="counter-moves-grid"></div>
+          </div>
         </div>
       </div>
+    </details>
 
-      <div class="card">
-        <label style="display:flex;align-items:center;gap:6px;font-weight:700">
-          <input type="checkbox" id="chk-counter" onchange="toggleCounterBox()"> 反撃耐久フィルターを有効にする
-        </label>
-        <div id="counter-box" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
-            <div><span style="font-size:10px;color:var(--mt)">対象A努力値(同期)</span><input class="num-input" id="cnt-ev-a" type="number" value="0" oninput="syncCounterEv('A')"></div>
-            <div><span style="font-size:10px;color:var(--mt)">対象C努力値(同期)</span><input class="num-input" id="cnt-ev-c" type="number" value="0" oninput="syncCounterEv('C')"></div>
-          </div>
-          <div class="btn-row" id="cnt-nature-group" style="margin-bottom:6px">
-            <button class="opt-btn active" data-val="neutral" onclick="selectSingle('cnt-nature-group',this)">無補正</button>
-            <button class="opt-btn" data-val="A+" onclick="selectSingle('cnt-nature-group',this)">A+</button>
-            <button class="opt-btn" data-val="C+" onclick="selectSingle('cnt-nature-group',this)">C+</button>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" id="counter-moves-grid"></div>
-        </div>
-      </div>
+    <section class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <span>検索結果: <strong id="res-count" style="font-size:14px;color:#fff">0</strong> 匹</span>
+      <span style="font-size:10px;color:var(--mt)">図鑑番号順</span>
     </section>
-
-    <section id="tab-result" class="tab-panel">
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-        <span>ヒット数: <strong id="res-count" style="font-size:15px;color:#fff">0</strong> 匹</span>
-        <span style="font-size:11px;color:var(--mt)">図鑑番号順</span>
-      </div>
-      <div id="results-container">
-        <div class="card" style="text-align:center;color:var(--mt);padding:20px">上の「⚡ 検索」ボタンを押してください。</div>
-      </div>
-    </section>
+    <div id="results-container">
+      <div class="card" style="text-align:center;color:var(--mt);padding:16px">上の「⚡ 検索」ボタンを押してください。</div>
+    </div>
   </main>
 
   <div class="modal-backdrop" id="search-modal" onclick="if(event.target===this)closeModal()">
     <div class="modal-sheet">
       <div class="modal-header">
         <input type="text" id="modal-search-input" class="num-input" placeholder="ひらがな・カタカナで検索" oninput="renderModalList()">
-        <button class="opt-btn" style="flex:0 0 55px" onclick="closeModal()">閉じる</button>
+        <button class="opt-btn" style="flex:0 0 50px" onclick="closeModal()">閉じる</button>
       </div>
+      <div class="quick-hist" id="modal-quick-bar"></div>
       <div class="modal-list" id="modal-list"></div>
     </div>
   </div>
-
-  <script>
-    const TYPES = [
-      "ノーマル", "ほのお", "みず", "でんき", "くさ", "こおり",
-      "かくとう", "どく", "じめん", "ひこう", "エスパー", "むし",
-      "いわ", "ゴースト", "ドラゴン", "あく", "はがね", "フェアリー"
-    ];
-
-    const TCOL = {
-      "ノーマル": "#94a3b8", "ほのお": "#ef4444", "みず": "#3b82f6",
-      "でんき": "#eab308", "くさ": "#22c55e", "こおり": "#06b6d4",
-      "かくとう": "#c2410c", "どく": "#a855f7", "じめん": "#ca8a04",
-      "ひこう": "#6366f1", "エスパー": "#ec4899", "むし": "#84cc16",
-      "いわ": "#78716c", "ゴースト": "#6d28d9", "ドラゴン": "#4f46e5",
-      "あく": "#334155", "はがね": "#64748b", "フェアリー": "#f472b6"
-    };
-
-    const CHART = {
-      "ノーマル": { "いわ": .5, "ゴースト": 0, "はがね": .5 },
-      "ほのお": { "ほのお": .5, "みず": .5, "くさ": 2, "こおり": 2, "むし": 2, "いわ": .5, "ドラゴン": .5, "はがね": 2 },
-      "みず": { "ほのお": 2, "みず": .5, "くさ": .5, "じめん": 2, "いわ": 2, "ドラゴン": .5 },
-      "でんき": { "みず": 2, "でんき": .5, "くさ": .5, "じめん": 0, "ひこう": 2, "ドラゴン": .5 },
-      "くさ": { "ほのお": .5, "みず": 2, "くさ": .5, "どく": .5, "じめん": 2, "ひこう": .5, "むし": .5, "いわ": 2, "ドラゴン": .5, "はがね": .5 },
-      "こおり": { "ほのお": .5, "みず": .5, "くさ": 2, "こおり": .5, "じめん": 2, "ひこう": 2, "ドラゴン": 2, "はがね": .5 },
-      "かくとう": { "ノーマル": 2, "こおり": 2, "どく": .5, "ひこう": .5, "エスパー": .5, "むし": .5, "いわ": 2, "ゴースト": 0, "あく": 2, "はがね": 2, "フェアリー": .5 },
-      "どく": { "くさ": 2, "どく": .5, "じめん": .5, "いわ": .5, "ゴースト": .5, "はがね": 0, "フェアリー": 2 },
-      "じめん": { "ほのお": 2, "でんき": 2, "くさ": .5, "どく": 2, "ひこう": 0, "むし": .5, "いわ": 2, "はがね": 2 },
-      "ひこう": { "でんき": .5, "くさ": 2, "かくとう": 2, "むし": 2, "いわ": .5, "はがね": .5 },
-      "エスパー": { "かくとう": 2, "どく": 2, "エスパー": .5, "あく": 0, "はがね": .5 },
-      "むし": { "ほのお": .5, "くさ": 2, "かくとう": .5, "どく": .5, "ひこう": .5, "エスパー": 2, "ゴースト": .5, "あく": 2, "はがね": .5, "フェアリー": .5 },
-      "いわ": { "ほのお": 2, "こおり": 2, "かくとう": .5, "じめん": .5, "ひこう": 2, "むし": 2, "はがね": .5 },
-      "ゴースト": { "ノーマル": 0, "エスパー": 2, "ゴースト": 2, "あく": .5 },
-      "ドラゴン": { "ドラゴン": 2, "はがね": .5, "フェアリー": 0 },
-      "あく": { "かくとう": .5, "エスパー": 2, "ゴースト": 2, "あく": .5, "フェアリー": .5 },
-      "はがね": { "ほのお": .5, "みず": .5, "でんき": .5, "こおり": 2, "いわ": 2, "はがね": .5, "フェアリー": 2 },
-      "フェアリー": { "ほのお": .5, "かくとう": 2, "どく": .5, "ドラゴン": 2, "あく": 2, "はがね": .5 }
-    };
-
-    const TITEMS = [
-      { id: "boost_ノーマル", n: "シルクのスカーフ", t: "ノーマル" },
-      { id: "boost_ほのお", n: "もくたん", t: "ほのお" },
-      { id: "boost_みず", n: "しんぴのしずく", t: "みず" },
-      { id: "boost_でんき", n: "じしゃく", t: "でんき" },
-      { id: "boost_くさ", n: "きせきのタネ", t: "くさ" },
-      { id: "boost_こおり", n: "とけないこおり", t: "こおり" },
-      { id: "boost_かくとう", n: "くろおび", t: "かくとう" },
-      { id: "boost_どく", n: "どくバリ", t: "どく" },
-      { id: "boost_じめん", n: "やわらかいすな", t: "じめん" },
-      { id: "boost_ひこう", n: "するどいくちばし", t: "ひこう" },
-      { id: "boost_エスパー", n: "まがったスプーン", t: "エスパー" },
-      { id: "boost_むし", n: "ぎんのこな", t: "むし" },
-      { id: "boost_いわ", n: "かたいいし", t: "いわ" },
-      { id: "boost_ゴースト", n: "のろいのおふだ", t: "ゴースト" },
-      { id: "boost_ドラゴン", n: "りゅうのキバ", t: "ドラゴン" },
-      { id: "boost_あく", n: "くろいメガネ", t: "あく" },
-      { id: "boost_はがね", n: "メタルコート", t: "はがね" },
-      { id: "boost_フェアリー", n: "せいれいプレート", t: "フェアリー" }
-    ];
-
-    const DEF_ITEMS = [
-      "なし", "オボンのみ", "たべのこし", "とつげきチョッキ", "しんかのきせき", "ふうせん",
-      "ホズのみ(ノーマル半減)", "オッカのみ(ほのお半減)", "イトケのみ(みず半減)",
-      "ソクノのみ(でんき半減)", "リンドのみ(くさ半減)", "ヤチェのみ(こおり半減)",
-      "ヨプのみ(かくとう半減)", "ビアーのみ(どく半減)", "シュカのみ(じめん半減)",
-      "バコウのみ(ひこう半減)", "ウタンのみ(エスパー半減)", "タンガのみ(むし半減)",
-      "ヨロギのみ(いわ半減)", "カシブのみ(ゴースト半減)", "ハバンのみ(ドラゴン半減)",
-      "ナモのみ(あく半減)", "リリバのみ(はがね半減)", "ロゼルのみ(フェアリー半減)", "オレンのみ"
-    ];
-
-    const ABILS = [
-      { n: "なし" }, { n: "すなおこし", w: "sand" }, { n: "ひでり", w: "sun" },
-      { n: "あめふらし", w: "rain" }, { n: "ゆきふらし", w: "snow" },
-      { n: "エレキメイカー", t: "electric" }, { n: "グラスメイカー", t: "grass" },
-      { n: "サイコメイカー", t: "psychic" }, { n: "ミストメイカー", t: "misty" },
-      { n: "マルチスケイル" }, { n: "ふゆう" }, { n: "あついしぼう" }, { n: "てんねん" }
-    ];
-
-    const DEX = [
-      { no: 3, n: "フシギバナ", t: ["くさ", "どく"], bs: [80, 82, 83, 100, 100, 80], ab: ["しんりょく"], mv: ["リーフストーム", "ギガドレイン", "ヘドロばくだん"] },
-      { no: 6, n: "リザードン", t: ["ほのお", "ひこう"], bs: [78, 84, 78, 109, 85, 100], ab: ["もうか"], mv: ["オーバーヒート", "かえんほうしゃ"] },
-      { no: 9, n: "カメックス", t: ["みず"], bs: [79, 83, 100, 85, 105, 78], ab: ["げきりゅう"], mv: ["ハイドロポンプ", "なみのり", "れいとうビーム", "からをやぶる"] },
-      { no: 130, n: "ギャラドス", t: ["みず", "ひこう"], bs: [95, 125, 79, 60, 100, 81], ab: ["いかく"], mv: ["たきのぼり", "じしん", "りゅうのまい"] },
-      { no: 149, n: "カイリュー", t: ["ドラゴン", "ひこう"], bs: [91, 134, 95, 100, 100, 80], ab: ["マルチスケイル"], mv: ["げきりん", "しんそく", "じしん", "りゅうのまい"] },
-      { no: 248, n: "バンギラス", t: ["いわ", "あく"], bs: [100, 134, 110, 95, 100, 61], ab: ["すなおこし"], mv: ["ストーンエッジ", "かみくだく", "じしん", "りゅうのまい"] },
-      { no: 445, n: "ガブリアス", t: ["ドラゴン", "じめん"], bs: [108, 130, 95, 80, 85, 102], ab: ["さめはだ"], mv: ["じしん", "げきりん", "つるぎのまい"] },
-      { no: 450, n: "カバルドン", t: ["じめん"], bs: [108, 112, 118, 68, 72, 47], ab: ["すなおこし"], mv: ["じしん", "がんせきふうじ"] },
-      { no: 479, n: "ロトム(水)", t: ["でんき", "みず"], bs: [50, 65, 107, 105, 107, 86], ab: ["ふゆう"], mv: ["ハイドロポンプ", "10まんボルト"] },
-      { no: 635, n: "サザンドラ", t: ["あく", "ドラゴン"], bs: [92, 105, 90, 125, 90, 98], ab: ["ふゆう"], mv: ["りゅうせいぐん", "あくのはどう", "わるだくみ"] },
-      { no: 730, n: "アシレーヌ", t: ["みず", "フェアリー"], bs: [80, 74, 74, 126, 116, 60], ab: ["げきりゅう"], mv: ["ムーンフォース", "うたかたのアリア", "ハイドロポンプ", "れいとうビーム"] },
-      { no: 778, n: "ミミッキュ", t: ["ゴースト", "フェアリー"], bs: [55, 90, 80, 50, 105, 96], ab: ["ばけのかわ"], mv: ["じゃれつく", "シャドークロー", "つるぎのまい"] },
-      { no: 887, n: "ドラパルト", t: ["ドラゴン", "ゴースト"], bs: [88, 120, 75, 100, 75, 142], ab: ["すりぬけ"], mv: ["ドラゴンアロー", "シャドーボール", "りゅうせいぐん"] },
-      { no: 987, n: "ハバタクカミ", t: ["ゴースト", "フェアリー"], bs: [55, 55, 55, 135, 135, 135], ab: ["こだいかっせい"], mv: ["ムーンフォース", "シャドーボール"] },
-      { no: 991, n: "テツノツツミ", t: ["こおり", "みず"], bs: [56, 80, 114, 124, 60, 136], ab: ["クォークチャージ"], mv: ["ハイドロポンプ", "ふぶき", "れいとうビーム"] },
-      { no: 998, n: "セグレイブ", t: ["ドラゴン", "こおり"], bs: [115, 145, 92, 75, 86, 87], ab: ["ねつこうかん"], mv: ["きょけんとつげき", "つららばり", "じしん", "りゅうのまい"] },
-      { no: 1000, n: "サーフゴー", t: ["はがね", "ゴースト"], bs: [87, 60, 95, 133, 91, 84], ab: ["おうごんのからだ"], mv: ["ゴールドラッシュ", "シャドーボール", "わるだくみ"] },
-      { no: 1004, n: "イーユイ", t: ["あく", "ほのお"], bs: [55, 80, 80, 135, 120, 100], ab: ["わざわいのたま"], mv: ["オーバーヒート", "かえんほうしゃ", "あくのはどう", "わるだくみ"] },
-      { no: 1005, n: "トドロクツキ", t: ["ドラゴン", "あく"], bs: [105, 139, 71, 55, 101, 119], ab: ["こだいかっせい"], mv: ["はたきおとす", "げきりん", "じしん", "りゅうのまい"] },
-      { no: 1017, n: "オーガポン(いど)", t: ["くさ", "みず"], bs: [80, 120, 84, 60, 96, 110], ab: ["ちょすい"], mv: ["ツタこんぼう", "ウッドホーン", "つるぎのまい"] }
-    ];
-
-    const MOVES = [
-      { n: "じしん", t: "じめん", c: "物理", p: 100 },
-      { n: "がんせきふうじ", t: "いわ", c: "物理", p: 60 },
-      { n: "リーフストーム", t: "くさ", c: "特殊", p: 130 },
-      { n: "ギガドレイン", t: "くさ", c: "特殊", p: 75 },
-      { n: "ヘドロばくだん", t: "どく", c: "特殊", p: 90 },
-      { n: "オーバーヒート", t: "ほのお", c: "特殊", p: 130 },
-      { n: "かえんほうしゃ", t: "ほのお", c: "特殊", p: 90 },
-      { n: "ハイドロポンプ", t: "みず", c: "特殊", p: 110 },
-      { n: "なみのり", t: "みず", c: "特殊", p: 90 },
-      { n: "れいとうビーム", t: "こおり", c: "特殊", p: 90 },
-      { n: "たきのぼり", t: "みず", c: "物理", p: 80 },
-      { n: "げきりん", t: "ドラゴン", c: "物理", p: 120 },
-      { n: "しんそく", t: "ノーマル", c: "物理", p: 80 },
-      { n: "ストーンエッジ", t: "いわ", c: "物理", p: 100 },
-      { n: "かみくだく", t: "あく", c: "物理", p: 80 },
-      { n: "10まんボルト", t: "でんき", c: "特殊", p: 90 },
-      { n: "りゅうせいぐん", t: "ドラゴン", c: "特殊", p: 130 },
-      { n: "あくのはどう", t: "あく", c: "特殊", p: 80 },
-      { n: "ムーンフォース", t: "フェアリー", c: "特殊", p: 95 },
-      { n: "うたかたのアリア", t: "みず", c: "特殊", p: 90 },
-      { n: "じゃれつく", t: "フェアリー", c: "物理", p: 90 },
-      { n: "シャドークロー", t: "ゴースト", c: "物理", p: 70 },
-      { n: "ドラゴンアロー", t: "ドラゴン", c: "物理", p: 100 },
-      { n: "シャドーボール", t: "ゴースト", c: "特殊", p: 80 },
-      { n: "ふぶき", t: "こおり", c: "特殊", p: 110 },
-      { n: "きょけんとつげき", t: "ドラゴン", c: "物理", p: 120 },
-      { n: "つららばり", t: "こおり", c: "物理", p: 100 },
-      { n: "ゴールドラッシュ", t: "はがね", c: "特殊", p: 120 },
-      { n: "はたきおとす", t: "あく", c: "物理", p: 97 },
-      { n: "ツタこんぼう", t: "くさ", c: "物理", p: 100 },
-      { n: "ウッドホーン", t: "くさ", c: "物理", p: 75 },
-      { n: "つるぎのまい", t: "ノーマル", c: "変化", p: 0, b: { A: 2 } },
-      { n: "わるだくみ", t: "あく", c: "変化", p: 0, b: { C: 2 } },
-      { n: "りゅうのまい", t: "ドラゴン", c: "変化", p: 0, b: { A: 1, S: 1 } },
-      { n: "からをやぶる", t: "ノーマル", c: "変化", p: 0, b: { A: 2, C: 2, S: 2 } }
-    ];
-
-    let st = {
-      target: DEX.find(p => p.n === "カバルドン"),
-      abil: "すなおこし",
-      item: "オボンのみ",
-      fMove: "",
-      cMoves: ["じしん", "", "", ""],
-      mType: null,
-      mSlot: 0
-    };
-
-    window.onload = () => {
-      ['rank-b', 'rank-d', 'rank-a', 'rank-c'].forEach(id => initRanks(id));
-      initTypes();
-      initTItems();
-      renderCSlots();
-      updateHeader();
-    };
-
-    function switchTab(id, btn) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
-      window.scrollTo(0, 0);
-    }
-
-    function selectSingle(gid, btn, cb) {
-      document.querySelectorAll('#' + gid + ' .opt-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (cb) cb();
-    }
-
-    function getVal(gid) {
-      const e = document.querySelector('#' + gid + ' .opt-btn.active');
-      return e ? e.dataset.val : null;
-    }
-
-    function initRanks(id) {
-      const box = document.getElementById(id);
-      for (let r = -6; r <= 6; r++) {
-        const b = document.createElement('button');
-        b.className = 'rank-btn' + (r === 0 ? ' active' : '');
-        b.dataset.val = r;
-        b.textContent = r > 0 ? '+' + r : r;
-        b.onclick = () => {
-          box.querySelectorAll('.rank-btn').forEach(x => x.classList.remove('active'));
-          b.classList.add('active');
-        };
-        box.appendChild(b);
-      }
-    }
-
-    function getRank(id) {
-      const e = document.querySelector('#' + id + ' .rank-btn.active');
-      return e ? parseInt(e.dataset.val, 10) : 0;
-    }
-
-    function initTypes() {
-      const g = document.getElementById('type-filter-grid');
-      TYPES.forEach(t => {
-        const c = document.createElement('div');
-        c.className = 'type-chip active';
-        c.dataset.type = t;
-        c.textContent = t;
-        c.style.background = TCOL[t];
-        c.onclick = () => c.classList.toggle('active');
-        g.appendChild(c);
-      });
-    }
-
-    function setAllTypes(f) {
-      document.querySelectorAll('#type-filter-grid .type-chip').forEach(c => {
-        if (f) c.classList.add('active');
-        else c.classList.remove('active');
-      });
-    }
-
-    function initTItems() {
-      const box = document.getElementById('type-items-scroll');
-      TITEMS.forEach(it => {
-        const b = document.createElement('button');
-        b.className = 'opt-btn active';
-        b.dataset.item = it.id;
-        b.textContent = it.n + '(' + it.t + ')';
-        b.onclick = () => b.classList.toggle('active');
-        box.appendChild(b);
-      });
-    }
-
-    function toggleTypeItemsBox() {
-      const b = document.getElementById('type-items-scroll');
-      b.style.display = b.style.display === 'none' ? 'grid' : 'none';
-    }
-
-    function selectAllAtkItems() {
-      document.querySelectorAll('#atk-items-main .opt-btn[data-item], #type-items-scroll .opt-btn[data-item]')
-        .forEach(b => b.classList.add('active'));
-    }
-
-    function updateRandLabel() {
-      const s = parseInt(document.getElementById('rand-slider').value, 10);
-      document.getElementById('rand-label').textContent = (85 + s) + '%';
-      document.getElementById('rand-step').textContent = s + 1;
-    }
-
-    function stepEv(s, d) {
-      const e = document.getElementById('ev-' + s);
-      e.value = Math.max(0, Math.min(252, parseInt(e.value || 0, 10) + d));
-      onEvChange(s);
-    }
-
-    function onEvChange(ch) {
-      let tot = 0;
-      ['H', 'A', 'B', 'C', 'D', 'S'].forEach(s => {
-        const e = document.getElementById('ev-' + s);
-        let v = Math.max(0, Math.min(252, parseInt(e.value || 0, 10)));
-        e.value = v;
-        tot += v;
-      });
-      if (tot > 510 && ch) {
-        const e = document.getElementById('ev-' + ch);
-        e.value = Math.max(0, parseInt(e.value, 10) - (tot - 510));
-        tot = 510;
-      }
-      document.getElementById('ev-total').textContent = tot;
-      if (ch === 'A') document.getElementById('cnt-ev-a').value = document.getElementById('ev-A').value;
-      if (ch === 'C') document.getElementById('cnt-ev-c').value = document.getElementById('ev-C').value;
-      updateHeader();
-    }
-
-    function syncCounterEv(s) {
-      const v = Math.max(0, Math.min(252, parseInt(document.getElementById('cnt-ev-' + s.toLowerCase()).value || 0, 10)));
-      document.getElementById('ev-' + s).value = v;
-      onEvChange(s);
-    }
-
-    function applyPreset(t) {
-      const m = {
-        HB: { H: 252, A: 0, B: 252, C: 0, D: 4, S: 0, n: 'B+' },
-        HD: { H: 252, A: 0, B: 4, C: 0, D: 252, S: 0, n: 'D+' },
-        AS: { H: 4, A: 252, B: 0, C: 0, D: 0, S: 252, n: 'neutral' },
-        CS: { H: 4, A: 0, B: 0, C: 252, D: 0, S: 252, n: 'neutral' },
-        HS: { H: 252, A: 0, B: 4, C: 0, D: 0, S: 252, n: 'neutral' }
-      }[t];
-      ['H', 'A', 'B', 'C', 'D', 'S'].forEach(s => document.getElementById('ev-' + s).value = m[s]);
-      const nb = document.querySelector('#nature-group .opt-btn[data-val="' + m.n + '"]');
-      if (nb) selectSingle('nature-group', nb);
-      onEvChange('A');
-      onEvChange('C');
-    }
-
-    function updateHeader() {
-      document.getElementById('hdr-turn').textContent = (getVal('turn-group') || '2') + '発以内';
-      document.getElementById('hdr-target').textContent = st.target.n;
-      const h = document.getElementById('ev-H').value;
-      const b = document.getElementById('ev-B').value;
-      const d = document.getElementById('ev-D').value;
-      const nat = getVal('nature-group');
-      document.getElementById('hdr-stats').textContent =
-        '(H' + h + ' B' + b + (nat === 'B+' ? '+' : (nat === 'B-' ? '-' : '')) +
-        ' D' + d + (nat === 'D+' ? '+' : (nat === 'D-' ? '-' : '')) + ')';
-    }
-
-    function toggleCounterBox() {
-      document.getElementById('counter-box').style.display =
-        document.getElementById('chk-counter').checked ? 'block' : 'none';
-    }
-
-    function renderCSlots() {
-      const g = document.getElementById('counter-moves-grid');
-      g.innerHTML = '';
-      st.cMoves.forEach((mn, i) => {
-        const mv = MOVES.find(m => m.n === mn);
-        const div = document.createElement('div');
-        div.className = 'select-box';
-        div.style.padding = '6px 8px';
-        div.innerHTML = mv
-          ? '<span>' + mv.n + '</span><span style="color:var(--ac)" onclick="event.stopPropagation();st.cMoves[' + i + ']=\'\';renderCSlots()">×</span>'
-          : '<span class="placeholder">反撃技' + (i + 1) + '</span><span style="font-size:10px;color:var(--mt)">▼</span>';
-        div.onclick = () => openModal('counterMove', i);
-        g.appendChild(div);
-      });
-    }
-
-    function clearFilterMove() {
-      st.fMove = '';
-      const e = document.getElementById('disp-filter-move');
-      e.textContent = '指定なし（全技検索）';
-      e.classList.add('placeholder');
-    }
-
-    function toHira(s) {
-      return s.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).toLowerCase().trim();
-    }
-
-    function openModal(type, slot = 0) {
-      st.mType = type;
-      st.mSlot = slot;
-      const inp = document.getElementById('modal-search-input');
-      inp.value = '';
-      document.getElementById('search-modal').classList.add('open');
-      renderModalList();
-      setTimeout(() => inp.focus(), 50);
-    }
-
-    function closeModal() {
-      document.getElementById('search-modal').classList.remove('open');
-    }
-
-    function renderModalList() {
-      const q = toHira(document.getElementById('modal-search-input').value);
-      const list = document.getElementById('modal-list');
-      list.innerHTML = '';
-
-      if (st.mType === 'pokemon') {
-        DEX.filter(p => toHira(p.n).includes(q)).forEach(p => {
-          const r = document.createElement('div');
-          r.className = 'modal-item';
-          r.innerHTML = '<strong>' + p.n + '</strong><span style="font-size:11px;color:var(--mt)">' + p.t.join('/') + '</span>';
-          r.onclick = () => {
-            st.target = p;
-            document.getElementById('disp-pokemon').textContent = p.n;
-            document.getElementById('disp-base-stats').textContent = '種族値: H' + p.bs.join('-') + ' / ' + p.t.join('・');
-            updateHeader();
-            closeModal();
-          };
-          list.appendChild(r);
-        });
-      } else if (st.mType === 'ability') {
-        ABILS.filter(a => toHira(a.n).includes(q)).forEach(a => {
-          const r = document.createElement('div');
-          r.className = 'modal-item';
-          r.innerHTML = '<strong>' + a.n + '</strong>';
-          r.onclick = () => {
-            st.abil = a.n;
-            document.getElementById('disp-ability').textContent = a.n;
-            if (a.w) {
-              const b = document.querySelector('#weather-group .opt-btn[data-val="' + a.w + '"]');
-              if (b) selectSingle('weather-group', b);
-            }
-            if (a.t) {
-              const b = document.querySelector('#terrain-group .opt-btn[data-val="' + a.t + '"]');
-              if (b) selectSingle('terrain-group', b);
-            }
-            closeModal();
-          };
-          list.appendChild(r);
-        });
-      } else if (st.mType === 'item') {
-        DEF_ITEMS.filter(it => toHira(it).includes(q)).forEach(it => {
-          const r = document.createElement('div');
-          r.className = 'modal-item';
-          r.innerHTML = '<span>' + it + '</span>';
-          r.onclick = () => {
-            st.item = it;
-            document.getElementById('disp-item').textContent = it;
-            closeModal();
-          };
-          list.appendChild(r);
-        });
-      } else {
-        const arr = st.mType === 'counterMove' ? MOVES.filter(m => m.c !== '変化') : MOVES;
-        arr.filter(m => toHira(m.n).includes(q)).forEach(m => {
-          const r = document.createElement('div');
-          r.className = 'modal-item';
-          r.innerHTML = '<strong>' + m.n + '</strong><span style="font-size:11px;color:var(--mt)">' + m.t + '/' + m.c + '/威力' + m.p + '</span>';
-          r.onclick = () => {
-            if (st.mType === 'move') {
-              st.fMove = m.n;
-              const e = document.getElementById('disp-filter-move');
-              e.textContent = m.n;
-              e.classList.remove('placeholder');
-            } else {
-              st.cMoves[st.mSlot] = m.n;
-              renderCSlots();
-            }
-            closeModal();
-          };
-          list.appendChild(r);
-        });
-      }
-    }
-
-    function calcStat(b, ev, nm, hp) {
-      return hp
-        ? Math.floor(((b * 2 + 31 + Math.floor(ev / 4)) * 50) / 100) + 60
-        : Math.floor((Math.floor(((b * 2 + 31 + Math.floor(ev / 4)) * 50) / 100) + 5) * nm);
-    }
-
-    function rankMult(r) {
-      return r >= 0 ? (2 + r) / 2 : 2 / (2 - r);
-    }
-
-    function parseMult(s) {
-      if (!s) return 1;
-      s = s.trim();
-      if (s.includes('/')) {
-        const [a, b] = s.split('/').map(Number);
-        return (b && !isNaN(a) && !isNaN(b)) ? a / b : 1;
-      }
-      const v = parseFloat(s);
-      return isNaN(v) ? 1 : v;
-    }
-
-    function getEff(mt, dts) {
-      let m = 1;
-      dts.forEach(dt => {
-        if (CHART[mt] && CHART[mt][dt] !== undefined) m *= CHART[mt][dt];
-      });
-      return m;
-    }
-
-    function dmgArr(a, d, p, stab, eff, om) {
-      const base = Math.floor(Math.floor(Math.floor(22 * p * a / d) / 50) + 2);
-      const arr = [];
-      for (let i = 0; i < 16; i++) {
-        let x = Math.floor(base * (85 + i) / 100);
-        x = Math.round(x * stab);
-        x = Math.floor(x * eff);
-        arr.push(Math.max(1, Math.round(x * om)));
-      }
-      return arr;
-    }
-
-    function runSearch() {
-      const maxT = parseInt(getVal('turn-group') || '2', 10);
-      const rIdx = parseInt(document.getElementById('rand-slider').value, 10);
-      const koMode = getVal('ko-mode-group');
-      const dp = st.target;
-      const dNat = getVal('nature-group');
-
-      const dH = calcStat(dp.bs[0], parseInt(document.getElementById('ev-H').value || 0), 1, true);
-      let dB = calcStat(dp.bs[2], parseInt(document.getElementById('ev-B').value || 0), dNat === 'B+' ? 1.1 : (dNat === 'B-' ? .9 : 1), false);
-      let dD = calcStat(dp.bs[4], parseInt(document.getElementById('ev-D').value || 0), dNat === 'D+' ? 1.1 : (dNat === 'D-' ? .9 : 1), false);
-
-      const w = getVal('weather-group');
-      const tr = getVal('terrain-group');
-      if (w === 'snow' && dp.t.includes('こおり')) dB = Math.floor(dB * 1.5);
-      if (w === 'sand' && dp.t.includes('いわ')) dD = Math.floor(dD * 1.5);
-      if (st.item === 'とつげきチョッキ') dD = Math.floor(dD * 1.5);
-      if (st.item === 'しんかのきせき') {
-        dB = Math.floor(dB * 1.5);
-        dD = Math.floor(dD * 1.5);
-      }
-
-      const rB = getRank('rank-b');
-      const rD = getRank('rank-d');
-      const iRA = getRank('rank-a');
-      const iRC = getRank('rank-c');
-      const cMult = parseMult(document.getElementById('mult-1').value)
-        * parseMult(document.getElementById('mult-2').value)
-        * parseMult(document.getElementById('mult-3').value);
-
-      const tMode = document.querySelector('input[name="type-mode"]:checked').value;
-      const actT = Array.from(document.querySelectorAll('#type-filter-grid .type-chip.active')).map(c => c.dataset.type);
-      const aPhys = document.getElementById('cat-phys').classList.contains('active');
-      const aSpec = document.getElementById('cat-spec').classList.contains('active');
-
-      const minH = +document.getElementById('min-h').value || 0;
-      const minB = +document.getElementById('min-b').value || 0;
-      const minD = +document.getElementById('min-d').value || 0;
-      const minS = +document.getElementById('min-s').value || 0;
-      const maxS = +document.getElementById('max-s').value || 999;
-      const scarf = document.getElementById('chk-scarf').checked;
-
-      let items = [{ n: "持ち物なし", m: 1, c: "all" }];
-      if (!scarf) {
-        if (document.querySelector('[data-item="muscle"]').classList.contains('active')) items.push({ n: "ちからのハチマキ", m: 1.1, c: "phys" });
-        if (document.querySelector('[data-item="wise"]').classList.contains('active')) items.push({ n: "ものしりメガネ", m: 1.1, c: "spec" });
-        if (document.querySelector('[data-item="expert"]').classList.contains('active')) items.push({ n: "たつじんのおび", m: 1.2, c: "super" });
-        if (document.querySelector('[data-item="life"]').classList.contains('active')) items.push({ n: "いのちのたま", m: 1.3, c: "all" });
-        TITEMS.forEach(ti => {
-          const el = document.querySelector('[data-item="' + ti.id + '"]');
-          if (el && el.classList.contains('active')) items.push({ n: ti.n, m: 1.2, c: "type", t: ti.t });
-        });
-      }
-
-      let entry = 0;
-      if (document.getElementById('cond-rocks').classList.contains('active')) {
-        entry += Math.floor(dH * getEff("いわ", dp.t) / 8);
-      }
-      const spk = parseInt(getVal('spikes-group') || '0', 10);
-      if (spk > 0 && !dp.t.includes('ひこう') && st.abil !== 'ふゆう' && st.item !== 'ふうせん') {
-        entry += Math.floor(dH / [0, 8, 6, 4][spk]);
-      }
-
-      const res = [];
-      const effIdx = koMode === '15of16' ? Math.max(rIdx, 1) : rIdx;
-      const spread = document.getElementById('cond-spread').classList.contains('active') ? 0.75 : 1;
-      const refWall = document.getElementById('wall-reflect').classList.contains('active');
-      const lgtWall = document.getElementById('wall-light').classList.contains('active');
-
-      DEX.forEach(p => {
-        if (tMode === 'pokemon' && !p.t.some(t => actT.includes(t))) return;
-        const pH = calcStat(p.bs[0], 0, 1, true);
-        const pB = calcStat(p.bs[2], 0, 1, false);
-        const pD = calcStat(p.bs[4], 0, 1, false);
-        const pS = calcStat(p.bs[5], 252, 1.1, false) * (scarf ? 1.5 : 1);
-        if (pH < minH || pB < minB || pD < minD || pS < minS || pS > maxS) return;
-
-        const atkMvs = p.mv.map(mn => MOVES.find(m => m.n === mn)).filter(m => {
-          if (!m || m.c === '変化') return false;
-          if (st.fMove && m.n !== st.fMove) return false;
-          if (tMode === 'move' && !actT.includes(m.t)) return false;
-          if (m.c === '物理' && !aPhys) return false;
-          if (m.c === '特殊' && !aSpec) return false;
-          return true;
-        });
-
-        const routes = [];
-        atkMvs.forEach(m => {
-          const eff = (st.abil === 'ふゆう' && m.t === 'じめん') ? 0 : getEff(m.t, dp.t);
-          if (eff === 0) return;
-
-          const isPhys = m.c === '物理';
-          const baseAtk = calcStat(isPhys ? p.bs[1] : p.bs[3], 252, 1.1, false);
-          const atk = Math.floor(baseAtk * rankMult(isPhys ? iRA : iRC));
-          const def = Math.floor((isPhys ? dB : dD) * rankMult(isPhys ? rB : rD));
-          const stab = p.t.includes(m.t) ? 1.5 : 1;
-
-          items.forEach(it => {
-            if (it.c === 'phys' && !isPhys) return;
-            if (it.c === 'spec' && isPhys) return;
-            if (it.c === 'super' && eff <= 1) return;
-            if (it.c === 'type' && it.t !== m.t) return;
-
-            let om = it.m * cMult * spread;
-            if (isPhys && refWall) om *= 0.5;
-            if (!isPhys && lgtWall) om *= 0.5;
-            if (w === 'sun' && m.t === 'ほのお') om *= 1.5;
-            if (w === 'sun' && m.t === 'みず') om *= 0.5;
-            if (w === 'rain' && m.t === 'みず') om *= 1.5;
-            if (w === 'rain' && m.t === 'ほのお') om *= 0.5;
-            if (tr === 'electric' && m.t === 'でんき') om *= 1.3;
-            if (tr === 'grass' && m.t === 'くさ') om *= 1.3;
-            if (tr === 'psychic' && m.t === 'エスパー') om *= 1.3;
-            if (tr === 'misty' && m.t === 'ドラゴン') om *= 0.5;
-
-            const dmgs = dmgArr(atk, def, m.p, stab, eff, om);
-            const oneHit = dmgs[effIdx];
-            const remH = dH - entry;
-            const koT = Math.ceil(remH / oneHit);
-
-            if (koT >= 1 && koT <= maxT) {
-              routes.push({
-                koT: koT,
-                item: scarf ? 'こだわりスカーフ' : it.n,
-                logs: Array(koT).fill(m.n + '(' + dmgs[0] + '〜' + dmgs[15] + ')')
-              });
-            }
-          });
-        });
-
-        if (routes.length) {
-          routes.sort((a, b) => a.koT - b.koT);
-          const best = routes[0];
-          res.push({
-            p: p,
-            req: best.koT + '発 (' + best.item + ')',
-            routes: routes.slice(0, 5)
-          });
-        }
-      });
-
-      document.getElementById('res-count').textContent = res.length;
-      document.getElementById('res-count-tab').textContent = res.length;
-      const box = document.getElementById('results-container');
-
-      if (!res.length) {
-        box.innerHTML = '<div class="card" style="text-align:center;color:var(--mt);padding:20px">条件を満たす突破ルートが見つかりませんでした。</div>';
-      } else {
-        box.innerHTML = res.map(r =>
-          '<div class="result-card" onclick="this.classList.toggle(\'open\')">' +
-            '<div class="result-head">' +
-              '<div><strong>No.' + String(r.p.no).padStart(4, '0') + ' ' + r.p.n + '</strong> <span style="font-size:11px;color:var(--mt)">(' + r.p.t.join('/') + ')</span></div>' +
-              '<div><span class="badge-req">' + r.req + '</span> ▼</div>' +
-            '</div>' +
-            '<div class="result-body">' +
-              '<div style="color:var(--mt);margin-bottom:6px">対象HP: ' + dH + ' / 特性: ' + r.p.ab.join('・') + '</div>' +
-              r.routes.map(rt =>
-                '<div style="padding:4px 0;border-top:1px dashed var(--bd)">' +
-                  '<strong>【' + rt.koT + '発突破】</strong> 持ち物: ' + rt.item + '<br>' +
-                  rt.logs.join(' → ') +
-                '</div>'
-              ).join('') +
-            '</div>' +
-          '</div>'
-        ).join('');
-      }
-
-      switchTab('tab-result', document.querySelector('.nav-tab[data-tab="tab-result"]'));
-    }
-  </script>
-</body>
-</html>
